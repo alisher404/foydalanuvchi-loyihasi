@@ -11,8 +11,10 @@ use App\Controller\UserCreateAction;
 use App\Repository\UserRepository;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ApiResource(
@@ -22,6 +24,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
         new Post(
             uriTemplate: '/users/my',
             controller: UserCreateAction::class,
+            validate: false,
             name: 'createUser'
         ),
         new Delete()
@@ -29,6 +32,8 @@ use Symfony\Component\Serializer\Attribute\Groups;
     normalizationContext: ['groups' => ['user:read']],
     denormalizationContext: ['groups' => ['user:write']],
 )]
+#[UniqueEntity("email", message: "Bu  {{ value }} email allaqachon mavjud.")]
+
 class User implements PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
@@ -38,6 +43,8 @@ class User implements PasswordAuthenticatedUserInterface
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Asser\NotBlank(message: "Email bo'sh bo'lmasligi kerak.")]
+    #[Assert\Email(message: "Email formati noto'g'ri.")]
     #[Groups(['user:read', 'user:write'])]
     private ?string $email = null;
 
