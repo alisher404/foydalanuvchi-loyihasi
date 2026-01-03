@@ -13,6 +13,7 @@ use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -27,6 +28,10 @@ use Symfony\Component\Validator\Constraints as Assert;
             validate: false,
             name: 'createUser'
         ),
+        new Post(
+            uriTemplate: '/users/auth',
+            name: 'auth'
+        ),
         new Delete()
     ],
     normalizationContext: ['groups' => ['user:read']],
@@ -34,7 +39,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 )]
 #[UniqueEntity("email", message: "Bu  {{ value }} email allaqachon mavjud.")]
 
-class User implements PasswordAuthenticatedUserInterface
+class User implements PasswordAuthenticatedUserInterface, UserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -63,6 +68,10 @@ class User implements PasswordAuthenticatedUserInterface
     #[ORM\Column]
     #[Groups(['user:read', 'user:write'])]
     private ?int $age = null;
+
+    #[ORM\Column]
+    #[Groups(["user:read"])]
+    private array $roles = ["ROLE_USER"];
 
     #[ORM\Column]
     #[Groups(["user:read"])]
@@ -142,4 +151,18 @@ class User implements PasswordAuthenticatedUserInterface
     }
 
 
+    public function eraseCredentials(): void
+    {
+        // TODO: Implement eraseCredentials() method.
+    }
+
+    public function getUserIdentifier(): string
+    {
+        return $this->getEmail();
+    }
+
+    public function getRoles(): array
+    {
+        return $this->roles;
+    }
 }
